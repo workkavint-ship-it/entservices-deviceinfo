@@ -19,6 +19,10 @@
 
 #include "DeviceInfo.h"
 
+#include <chrono>
+#include <iostream>
+#include <thread>
+
 #define API_VERSION_NUMBER_MAJOR 1
 #define API_VERSION_NUMBER_MINOR 0
 #define API_VERSION_NUMBER_PATCH 0
@@ -67,6 +71,7 @@ namespace WPEFramework
         ASSERT(0 == _connectionId);
 
         SYSLOG(Logging::Startup, (_T("DeviceInfo::Initialize: PID=%u"), getpid()));
+        std::cout << "DeviceInfo: Initialize called" << std::endl;
 
         _service = service;
         _service->AddRef();
@@ -143,6 +148,8 @@ namespace WPEFramework
         ASSERT(_deviceVideoCapabilities != nullptr);
 
         SYSLOG(Logging::Shutdown, (string(_T("DeviceInfo::Deinitialize"))));
+        // Give in-flight requests time to finish before tearing down.
+        std::this_thread::sleep_for(std::chrono::milliseconds(500));
 
         if (nullptr != _deviceInfo && nullptr != _deviceAudioCapabilities && nullptr != _deviceVideoCapabilities)
         {
